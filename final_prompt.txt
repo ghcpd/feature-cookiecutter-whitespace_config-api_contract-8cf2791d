@@ -1,0 +1,68 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_feature-cookiecutter-whitespace_config-api_contract-8cf2791d_gpt-5.4_n76388qn/repo  (read & edit files here)
+- Docker container: bugbash-9f3d2a22  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Custom extensions silently ignored after upgrade
+
+I just upgraded cookiecutter to the latest version and now all my templates that use custom Jinja2 extensions are broken.
+
+I have a template that defines `_extensions` in my `cookiecutter.json` to load a custom filter extension. Before the upgrade, everything worked perfectly. Now when I try to generate a project, I get errors like:
+
+```
+No filter named 'foobar'
+```
+
+or for templates that use custom tags:
+
+```
+Encountered unknown tag 'hello'
+```
+
+The weird thing is that templates that DON'T use custom extensions still work totally fine. It's only when I have `_extensions` specified in my `cookiecutter.json` that things break.
+
+What's really confusing is that even if I deliberately put a WRONG extension name in `_extensions` (like something that doesn't exist at all), cookiecutter doesn't complain anymore. It used to give me a helpful error like "Unable to load extension" but now it just silently ignores the extension list entirely and proceeds as if I never specified any extensions.
+
+My `cookiecutter.json` looks something like:
+```json
+{
+  "project_name": "My Project",
+  "_extensions": ["my_custom_filters.MyFilterExtension"]
+}
+```
+
+I've tried reinstalling, clearing caches, etc. Could this be some kind of dependency version conflict with Jinja2? Or maybe something changed in how the config file is parsed? It feels like the extensions configuration is just being completely dropped somewhere along the way.
+
+This is blocking our whole team since we rely heavily on custom extensions for our project templates. Any help would be appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-9f3d2a22 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-cookiecutter-whitespace_config-api_contract-8cf2791d_gpt-5.4_n76388qn/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-9f3d2a22 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_echo_unknown_extension_error tests/test_cli.py::test_local_extension tests/test_cli.py::test_local_extension_not_available tests/test_custom_extensions_in_hooks.py::test_hook_with_extension[post_gen_hook] tests/test_custom_extensions_in_hooks.py::test_hook_with_extension[pre_gen_hook] tests/test_environment.py::test_env_should_raise_for_unknown_extension -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-cookiecutter-whitespace_config-api_contract-8cf2791d_gpt-5.4_n76388qn/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-cookiecutter-whitespace_config-api_contract-8cf2791d_gpt-5.4_n76388qn/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-9f3d2a22 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_echo_unknown_extension_error tests/test_cli.py::test_local_extension tests/test_cli.py::test_local_extension_not_available tests/test_custom_extensions_in_hooks.py::test_hook_with_extension[post_gen_hook] tests/test_custom_extensions_in_hooks.py::test_hook_with_extension[pre_gen_hook] tests/test_environment.py::test_env_should_raise_for_unknown_extension -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-cookiecutter-whitespace_config-api_contract-8cf2791d_gpt-5.4_n76388qn/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
