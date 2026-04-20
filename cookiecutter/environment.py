@@ -122,4 +122,4 @@ class StrictEnvironment(ExtensionLoaderMixin, Environment):
         if '_lstrip_blocks' in cookiecutter_ctx:
             kwargs.setdefault('lstrip_blocks', cookiecutter_ctx['_lstrip_blocks'])
 
-        super().__init__(undefined=StrictUndefined, **kwargs)
+        super().__init__(undefined=StrictUndefined, context=context, **kwargs)
